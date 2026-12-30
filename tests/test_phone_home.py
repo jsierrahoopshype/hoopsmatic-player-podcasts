@@ -30,3 +30,14 @@ def test_phone_styles_text_14px_fields_16px_and_nothing_hidden():
     assert not re.search(r"font-size:[\d.]*r?em", PHONE)
     assert "display:none" not in PHONE
     assert re.search(r"\.sel\{[^}]*font-size:16px", CSS)
+
+
+def test_players_page_on_phones_50_at_a_time_with_a_search_over_all():
+    block = JS[JS.index("/* The Players page on phones"):JS.index('/* "Most talked about" module')]
+    assert "var STEP = 50" in block and "(max-width:768px)" in block
+    assert "' more of ' + n" in block                       # the button says how many there are
+    assert "innerHTML" not in block and ".remove()" not in block   # rows are hidden, never dropped
+    assert "history.replaceState" in block                  # Back finds the list as it was
+    rules = CSS[CSS.index("/* ==== phones: the Players and Teams lists"):]
+    sizes = [int(n) for n in re.findall(r"font-size:(\d+)px", rules)]
+    assert sizes and min(sizes) >= 14
