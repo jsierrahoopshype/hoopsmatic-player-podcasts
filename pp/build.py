@@ -316,7 +316,7 @@ def build(now=None, fetch_thumbs=True, out=None):
             (out / old_rel / "index.html").write_text(render.moved_page(config.SITE_BASE + "/" + new_rel), encoding="utf-8")
 
     state = sitemap.update_state(load_json(config.SITEMAP_STATE_FILE, {}),
-                                 {u: html for u, (_, html) in pages.items()}, ctx["today"])
+                                 {u: html for u, (_, html) in pages.items()}, ctx["today"], ctx["feed_files"])
     save_json(config.SITEMAP_STATE_FILE, state)
     (out / "sitemap.xml").write_text(sitemap.render(state), encoding="utf-8")
 
