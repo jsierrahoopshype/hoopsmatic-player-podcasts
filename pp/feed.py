@@ -5,7 +5,8 @@ over a vertical stream of full-width cards on phones and a grid on wider
 screens, never a sideways carousel. The first 12 videos of the default chip
 (and, on the homepage and Top videos, the first module card) are in the HTML;
 the page script loads the rest from data/feed-<id>.json as the visitor nears
-the bottom, with a "Load more" button as the fallback.
+the bottom, with a button as the fallback. On the front page on a phone only
+the button loads more, because the rankings come after the list.
 
 A chip is {k, label, short, note, f: {fmt, days, role, has}, s: sort, m}:
   short   the label on phones (so the chips fit one line at 320px)
@@ -245,7 +246,7 @@ def feed_html(feed, ctx, modules=(), hint="", heading=None, anchor=None):
               if feed.end_link else ""))
     more_left = len(lists[feed.default]) > len(first)
     return ('<section class="block feed" id="%s" data-src="%s/data/feed-%s.json?v=%s" data-base="%s" '
-            'data-chips=\'%s\' data-default="%s" data-first="%d"%s>%s'
+            'data-chips=\'%s\' data-default="%s" data-first="%d" data-total="%d"%s>%s'
             '<div class="feed-bar"><div class="chips" role="group" aria-label="Show videos">%s</div>'
             '<p class="feed-note" aria-live="polite">%s</p></div>%s'
             '<div class="feed-list">%s</div>'
@@ -253,6 +254,7 @@ def feed_html(feed, ctx, modules=(), hint="", heading=None, anchor=None):
             '<button class="loadmore" type="button"%s>Load more</button>%s%s%s</section>\n'
             % (e(anchor or feed.fid), B, e(feed.fid), ver, B,
                e(json.dumps(feed.chips, separators=(",", ":"))), e(feed.default), len(first),
+               min(len(lists[feed.default]), feed.display_cap or len(lists[feed.default])),
                ' data-modules="1"' if mods else "",
                ('<div class="block-head"><h2>%s</h2></div>' % e(heading)) if heading else "",
                chips, e(c["note"]), filt, "".join(cards), "" if more_left else " hidden", end,

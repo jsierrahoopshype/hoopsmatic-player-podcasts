@@ -92,6 +92,7 @@
     lb.querySelectorAll('th.sortable').forEach(function (th) { th.classList.toggle('sorted-by', th.getAttribute('data-sort') === key); });
     if (sel) sel.value = key + ':' + dir;
     if (defEl) defEl.textContent = defs[key] || defs.rank || '';
+    try { history.replaceState(Object.assign({}, history.state, { lb: [key, dir, fmt] }), ''); } catch (e) { /* no history */ }
   }
   lb.querySelector('thead').addEventListener('click', function (e) {
     var th = e.target.closest('th.sortable');
@@ -109,6 +110,14 @@
   });
   fmtSel.value = 'full';
   fmtSel.addEventListener('change', function () { setFormat(fmtSel.value); });
+  // Back: the same order and format.
+  var was = history.state && history.state.lb;
+  if (was && defs[was[0]]) {
+    cur = { key: was[0], dir: was[1] };
+    fmtSel.value = was[2];
+    if (fmtSel.value !== was[2]) fmtSel.value = 'full';
+    setFormat(fmtSel.value);
+  }
 })();
 
 (function () {
@@ -214,7 +223,10 @@
    wider screens). The first cards of the default chip are in the page; the
    rest come from data/feed-<id>.json, loaded the first time they are needed.
    Near the bottom the next 12 load on their own (4 times per chip, so the
-   rest of the page stays within reach), and "Load more" loads them on a tap.
+   rest of the page stays within reach), and the button ("Show 12 more of
+   4,760") loads them on a tap. On the front page on a phone the list starts
+   with 8 and only the button adds more: the rankings come after it. The chip,
+   the filters and how many videos show are kept for Back.
    Every 8 videos, a module card (talked about, breakouts, rankings), never
    the same one twice in a row. The card here is the same as pp/cards.py. */
 (function () {
@@ -333,6 +345,13 @@
     var shown = +(root.getAttribute('data-first') || 0);
     var modsIn = list.querySelectorAll('.vc-mod').length, lastMod = modsIn ? mods[0].getAttribute('data-mod') : null;
     var autos = 0, capped = false;
+    // The front page on a phone: 8 videos, and no loading on its own.
+    var brief = !!document.getElementById('rankings') && window.matchMedia('(max-width:768px)').matches;
+    var first = brief ? 8 : BATCH, held = [], total = +(root.getAttribute('data-total') || 0);
+    if (brief && shown > first) {
+      held = Array.prototype.slice.call(list.querySelectorAll('article.vc'), first);
+      held.forEach(function (c) { c.hidden = true; });
+    }
     function load() {
       if (data) return Promise.resolve(data);
       if (!loading) loading = fetch(root.getAttribute('data-src'), { credentials: 'omit' })
@@ -385,6 +404,8 @@
       return m.cloneNode(true);
     }
     function append(n) {
+      held.forEach(function (c) { c.hidden = false; n--; });
+      held = [];
       var end = Math.min(rows.length, shown + n), frag = document.createDocumentFragment(), tmp = document.createElement('div');
       for (var i = shown; i < end; i++) {
         tmp.innerHTML = card(B, data.shows, rows[i], chip);
@@ -398,6 +419,8 @@
     function state() {
       var left = rows ? shown < rows.length : !more.hidden;
       more.hidden = !left;
+      var all = rows ? rows.length : total, now = shown - held.length;
+      if (left && all > now) more.textContent = 'Show ' + Math.min(BATCH, all - now) + ' more of ' + all.toLocaleString('en-US');
       if (endEl) {
         endEl.hidden = left || !rows || !rows.length;
         var all = endEl.querySelector('.fe-all'), cap = endEl.querySelector('.fe-cap');
@@ -413,7 +436,8 @@
         rows = compute();
         list.innerHTML = rows.length ? '' : '<div class="empty">No videos match.</div>';
         shown = 0; modsIn = 0; lastMod = null; autos = 0;
-        append(BATCH);
+        held = [];
+        append(first);
         setNote(rows.length);
       });
     }
@@ -447,7 +471,7 @@
     root.querySelectorAll('.ff-show, .ff-host, .ff-days').forEach(function (el) { el.addEventListener('change', reset); });
     if ('IntersectionObserver' in window && sentinel) {
       var io = new IntersectionObserver(function (ents) {
-        if (!ents[0].isIntersecting || more.hidden || more.disabled || autos >= AUTO) return;
+        if (!ents[0].isIntersecting || more.hidden || more.disabled || brief || autos >= AUTO) return;
         autos++;
         more.disabled = true;
         loadMore().then(function () {
@@ -458,6 +482,32 @@
         }, function () { more.disabled = false; });
       }, { rootMargin: '0px 0px 600px 0px' });
       io.observe(sentinel);
+    }
+    state();
+    // Back: the same chip, filters and number of videos, at the same place.
+    var id = root.getAttribute('data-src').split('?')[0];
+    window.addEventListener('pagehide', function () {
+      var f = filters();
+      if (!rows && !active(f)) return;
+      try { history.replaceState(Object.assign({}, history.state, { feed: { id: id, chip: chip.k, n: shown, f: f, y: window.scrollY } }), ''); } catch (e) { /* no history */ }
+    });
+    var was = history.state && history.state.feed;
+    if (was && was.id === id && byKey[was.chip]) {
+      chip = byKey[was.chip];
+      root.querySelectorAll('.chip').forEach(function (x) {
+        var on = x.getAttribute('data-chip') === chip.k;
+        x.classList.toggle('active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      ['q', 'show', 'host', 'days'].forEach(function (k) {
+        var el = root.querySelector('.ff-' + k);
+        if (el && was.f && was.f[k]) el.value = was.f[k];
+      });
+      note.textContent = chip.note;
+      reset().then(function () {
+        if (was.n > shown) append(was.n - shown);
+        window.scrollTo(0, was.y);
+      }, function () { note.textContent = 'Could not load the videos. Try again.'; });
     }
   });
 })();
