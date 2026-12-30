@@ -564,3 +564,15 @@ ol.talk-list .host{display:inline-flex;align-items:center;gap:.4rem;font-weight:
   .feed .vc-mod ol.talk-list{gap:0}
   .feed .vc-mod ol.talk-list li{border:0;border-top:1px solid var(--border);border-radius:0;padding:4px 0}
 }
+
+/* ==== phones: the Players and Teams lists in short rows ==== */
+@media(max-width:768px){
+  ul.players{gap:0;border-top:1px solid var(--border)}
+  .pl{background:none;border:0;border-bottom:1px solid var(--border);border-radius:0;padding:5px 0;min-height:52px}
+  .pl .av{width:36px;height:36px}
+  ul.players:has(.av) .pl-b:first-child{margin-left:calc(36px + .6rem)}   /* no photo: the name still lines up */
+  .pl-n{font-size:16px;line-height:21px}
+  .pl-r{font-size:14px;line-height:19px;font-family:inherit}
+  .pl-find{display:block;width:100%;min-height:44px;margin-bottom:.4rem}
+  .pl-more{width:100%}
+}

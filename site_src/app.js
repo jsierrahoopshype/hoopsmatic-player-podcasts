@@ -203,6 +203,69 @@
   });
 })();
 
+/* The Players page on phones: 50 players of each list at a time, and a search
+   over all of them. Every player stays in the page. Back returns to the same
+   search and lists, at the same place. Wider screens show everything. */
+(function () {
+  'use strict';
+  var STEP = 50, lists = Array.prototype.slice.call(document.querySelectorAll('ul.players'));
+  var total = lists.reduce(function (n, l) { return n + l.children.length; }, 0);
+  if (total <= STEP * 2) return;      // the Teams page is short
+  var phone = window.matchMedia('(max-width:768px)');
+  function plain(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[.'\u2019]/g, '').toLowerCase(); }
+  var find = document.createElement('input'), none = document.createElement('p');
+  find.type = 'search';
+  find.className = 'sel pl-find';
+  find.placeholder = 'Search ' + total + ' players';
+  find.setAttribute('aria-label', 'Search players');
+  find.autocomplete = 'off';
+  none.className = 'hint-below';
+  none.setAttribute('aria-live', 'polite');
+  lists[0].closest('section').before(find, none);
+  var was = history.state && history.state.players;
+  var gs = lists.map(function (l, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'loadmore pl-more';
+    l.after(b);
+    var g = { sec: l.closest('section'), b: b, n: (was && was.n[i]) || STEP,
+      li: Array.prototype.map.call(l.children, function (x) { return { el: x, name: plain(x.querySelector('.pl-n').textContent) }; }) };
+    b.addEventListener('click', function () {
+      var next = g.li.filter(function (x) { return !x.el.hidden; }).length;
+      g.n += STEP;
+      draw();
+      var x = g.li.filter(function (y) { return !y.el.hidden; })[next];
+      if (x) x.el.querySelector('a').focus({ preventScroll: true });
+    });
+    return g;
+  });
+  function draw() {
+    var on = phone.matches, q = on ? plain(find.value.trim()) : '', all = 0;
+    gs.forEach(function (g) {
+      var n = 0;
+      g.li.forEach(function (x) {
+        var hit = !q || x.name.indexOf(q) > -1;
+        if (hit) n++;
+        x.el.hidden = !hit || (on && n > g.n);
+      });
+      all += n;
+      g.sec.hidden = !n;
+      g.b.hidden = !on || n <= g.n;
+      g.b.textContent = 'Show ' + Math.min(STEP, n - g.n) + ' more of ' + n;
+    });
+    find.hidden = !on;
+    none.textContent = all ? '' : 'No player with that name.';
+  }
+  find.addEventListener('input', function () { gs.forEach(function (g) { g.n = STEP; }); draw(); });
+  phone.addEventListener('change', draw);
+  if (was) find.value = was.q;
+  draw();
+  if (was && phone.matches) window.scrollTo(0, was.y);
+  window.addEventListener('pagehide', function () {
+    try { history.replaceState(Object.assign({}, history.state, { players: { q: find.value, n: gs.map(function (g) { return g.n; }), y: window.scrollY } }), ''); } catch (e) { /* no history */ }
+  });
+})();
+
 /* "Most talked about" module: switch between the 7-day and 30-day lists
    (both are in the page). Works for every copy of the module in a feed. */
 (function () {
