@@ -4,17 +4,23 @@ data/sitemap-state.json keeps, per URL, the hash of the page's content and the
 date it last changed. Each build hashes every page again: an unchanged hash
 keeps the old date, a new or changed one gets today's. Parts of a page that
 change on every build without being content (the "updated" stamp) are wrapped
-in <!--volatile-->...<!--/volatile--> and left out of the hash.
+in <!--volatile-->...<!--/volatile--> and left out of the hash. The version on
+style.css and app.js is read as one fixed value, so a change of style moves no
+date either.
 """
 import hashlib
 import re
 from xml.sax.saxutils import escape
 
 VOLATILE = re.compile(r"<!--volatile-->.*?<!--/volatile-->", re.S)
+# The value the pages carried when this rule came in: with it, the hashes already
+# stored in data/sitemap-state.json stay valid. Never change it.
+ASSETS = re.compile(r"(/assets/(?:style\.css|app\.js)\?v=)[0-9a-f]+")
+ASSETS_V = r"\g<1>72ce0b72bd"
 
 
 def content_hash(html):
-    return hashlib.sha256(VOLATILE.sub("", html).encode("utf-8")).hexdigest()
+    return hashlib.sha256(ASSETS.sub(ASSETS_V, VOLATILE.sub("", html)).encode("utf-8")).hexdigest()
 
 
 def update_state(state, pages, today):
