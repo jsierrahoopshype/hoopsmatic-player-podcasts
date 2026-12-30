@@ -310,6 +310,7 @@ a.host:hover{color:var(--accent);text-decoration-color:var(--accent)}
   border-radius:999px;background:var(--surface);color:var(--text-secondary)}
 .jump a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
 .vc{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.vc[hidden]{display:none}
 .vc-media{position:relative;display:block;aspect-ratio:16/9;background:#0f0f10;overflow:hidden}
 .vc-media img,.vc-noimg{width:100%;height:100%;object-fit:cover;display:block}
 .vc-noimg{background:var(--surface-hover)}
@@ -519,3 +520,47 @@ ol.talk-list .host{display:inline-flex;align-items:center;gap:.4rem;font-weight:
   .tabs a{font-size:.6rem;padding:.26rem .45rem;border-radius:6px}
 }
 @media(max-width:340px){.feed-bar .chip{font-size:.56rem;padding:.36rem .4rem}.feed-bar .chips{gap:.25rem}}
+
+/* ==== phones: the rankings in short rows (every number stays), text of 14px or more ==== */
+@media(max-width:768px){
+  #lb-cards{border-top:1px solid var(--border)}
+  #lb-cards .card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .6rem;padding:6px 0;margin:0;background:none;
+    border:0;border-bottom:1px solid var(--border);border-radius:0;font-size:14px;line-height:19px}
+  #lb-cards .q{grid-area:1/1;padding:0;font-size:16px;line-height:22px}
+  #lb-cards .q a::after{content:"";position:absolute;inset:0}
+  #lb-cards .crank{font-family:inherit;font-size:14px}
+  #lb-cards .chg{font-family:inherit;font-size:14px}
+  #lb-cards .now{grid-area:1/2/3/3;position:static;max-width:8.5rem;text-align:right}
+  #lb-cards .now .p{font-family:inherit;font-size:17px;line-height:22px;font-variant-numeric:tabular-nums}
+  #lb-cards .now .p .nd{font-size:14px}
+  #lb-cards .now .lbl,#lb-cards .now .bn{font-family:inherit;font-size:14px;line-height:19px;margin:0;letter-spacing:0;text-transform:none}
+  #lb-cards .ev{grid-area:2/1;padding:0;margin:0;font-family:inherit;font-size:14px}
+  #lb-cards .ev a{position:relative;z-index:1;display:inline-block;padding:3px 0}
+  #lb-cards .card-foot{grid-area:3/1/4/3;margin:0;gap:0 .9rem;font-family:inherit;font-size:14px;color:var(--text-secondary)}
+  #lb-cards .card-foot .lbl{font-size:14px;letter-spacing:0;text-transform:none;margin-right:.3rem}
+  .lb-tools,.lb-def,.hint-below,details.defs,details.defs summary,.method p,.feed-note,.feed-filters summary,.loadmore,
+  .chip,.feed-bar .chip,.intro .stamp,.sub-more,.vc-show a,.vc-hosts,.vc-meta,.vc-dur,.vc-ext,.mini-t,.mini-m,.fmt,.vc-foot .role,.at,
+  .vc-more,.vc-more .lbl,.subtitle{font-size:14px}
+  .fmt,.vc-foot .role,.vc-more .lbl{letter-spacing:0;text-transform:none}
+  .feed-bar .chip{min-height:44px;padding:0 5px;font-family:inherit;text-transform:none}
+  .feed-bar .chips{gap:.25rem}
+  .feed-bar .chip{flex:1 1 auto}
+  .feed .vc-body{flex-flow:row wrap;gap:2px .8rem}
+  .feed .vc-t,.feed .vc-meta,.feed .vc-foot,.feed .vc-more{flex:1 1 100%;margin-top:0}
+  .vc-meta,.vc-show a,.feed .vc-foot .fmt{font-family:inherit}
+  .vc-show a,.vc-hosts .host{min-height:24px;display:inline-flex;align-items:center}
+  .tl-r,.tl-n,.tl-n .bn,.talk-toggle button{font-size:14px;font-family:inherit}
+  ol.talk-list .host{min-height:24px}
+  .feed-filters summary,details.defs summary{min-height:44px;line-height:44px}
+  .feed-filters{margin-bottom:.2rem}
+  .hint-below a{display:inline-block;padding:3px 0}
+  .loadmore{min-height:44px;font-family:inherit}
+  .feed-filters .sel{min-height:44px}
+  .lb-tools{flex-wrap:nowrap;gap:.6rem;font-family:inherit}
+  .lb-tools label{flex:1 1 0;flex-direction:column;align-items:stretch;gap:2px}
+  .lb-tools .sel{flex:none;width:100%;min-height:44px;font-family:inherit}
+  .intro .stamp,.sub-more,.lb-def,.feed-filters summary,details.defs summary,.hint-below{font-family:inherit}
+  .section.method{background:none;border:0;border-top:1px solid var(--border);border-radius:0;padding:.8rem 0 0}
+  .feed .vc-mod ol.talk-list{gap:0}
+  .feed .vc-mod ol.talk-list li{border:0;border-top:1px solid var(--border);border-radius:0;padding:4px 0}
+}
