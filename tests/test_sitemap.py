@@ -33,3 +33,12 @@ def test_rendered_sitemap_uses_hoopsmatic_urls():
     xml = sitemap.render(sitemap.update_state({}, {U: "a"}, "2026-10-25"))
     assert "<loc>https://hoopsmatic.com/player-podcasts/</loc><lastmod>2026-10-25</lastmod>" in xml
     assert "github.io" not in xml
+
+
+def test_a_new_style_version_moves_no_date():
+    a = '<link href="/player-podcasts/assets/style.css?v=%s"><script src="/player-podcasts/assets/app.js?v=%s"></script>'
+    s1 = sitemap.update_state({}, {U: a % ("72ce0b72bd", "72ce0b72bd")}, "2026-10-25")
+    s2 = sitemap.update_state(s1, {U: a % ("0123456789", "0123456789")}, "2026-10-26")
+    assert s2 == s1
+    # the version of a data file is content: it still counts
+    assert sitemap.content_hash("feed-home.json?v=1") != sitemap.content_hash("feed-home.json?v=2")
