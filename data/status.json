@@ -1,21 +1,21 @@
 {
   "daily_listing": {
     "errors": [],
-    "last_run": "2026-12-30T18:38:36Z",
+    "last_run": "2026-12-31T06:44:58Z",
     "sources_read": 67,
     "sources_with_errors": 0
   },
   "daily_snapshot": {
-    "date": "2026-12-30",
-    "videos": 2088
+    "date": "2026-12-31",
+    "videos": 1578
   },
   "feeds": {
-    "failed": 0,
-    "last_run": "2026-12-30T18:38:36Z",
-    "ok": 67,
-    "shorts_ok": 63
+    "failed": 65,
+    "last_run": "2026-12-31T06:44:58Z",
+    "ok": 2,
+    "shorts_ok": 0
   },
-  "last_success": "2026-12-30T18:38:36Z",
+  "last_success": "2026-12-31T06:44:58Z",
   "length_fill": {
     "errors": [],
     "last_run": "2026-10-27T12:02:50Z",
